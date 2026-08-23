@@ -1,3 +1,5 @@
+import 'package:dio_project/screen/account_screen.dart';
+import 'package:dio_project/screen/signup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,13 +28,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: notifier,
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
-
       final isAuthenticated = authState.status == AuthStatus.authenticated;
-      final isLoggingIn = state.matchedLocation == '/login';
+      final isAuthRoute = state.matchedLocation == '/login' || state.matchedLocation == '/signup';
 
-      if (!isAuthenticated && !isLoggingIn) return '/login';
-      if (isAuthenticated && isLoggingIn) return '/products';
-
+      if (!isAuthenticated && !isAuthRoute) return '/login';
+      if (isAuthenticated && isAuthRoute) return '/products';
       return null;
     },
     routes: [
@@ -43,6 +43,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/products',
         builder: (context, state) => const ProductUI(),
-      ),]
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => const SignUpFormScreen(),
+      ),
+      GoRoute(
+        path: '/account',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      ]
   );
 });

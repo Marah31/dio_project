@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../state/auth_notifier.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -78,6 +79,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Text('For testing, use the following:'),
             Text('Email: test@gmail.com'),
             Text('Password: 123456'),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Don't have an account? "),
+                TextButton(
+                  onPressed: () => context.push('/signup'),
+                  child: const Text('Create an account'),
+                ),
+              ],
+            )
           ],
         ),
       ),

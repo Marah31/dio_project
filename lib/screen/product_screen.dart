@@ -1,6 +1,5 @@
 import 'dart:developer' as developer;
 import 'package:dio/dio.dart';
-import 'package:dio_project/domain/entity/product_entity.dart';
 import 'package:dio_project/state/auth_notifier.dart';
 import 'package:dio_project/state/auth_provider.dart';
 import 'package:dio_project/state/page_state.dart';
@@ -19,6 +18,7 @@ class ProductUI extends ConsumerStatefulWidget {
 class _ProductUIState extends ConsumerState<ProductUI> {
   final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
+  CancelToken? cancelToken;
 
   @override
   void initState() {
@@ -27,9 +27,13 @@ class _ProductUIState extends ConsumerState<ProductUI> {
   }
 
   void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final hasMore = ref.read(pageProvider.select((s) => s.hasMore));
+    if (!hasMore) return;
+
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
-      ref.read(pageProvider.notifier).fetchNextPage();
+      ref.read(pageProvider.notifier).fetchNextPage(cancelToken);
     }
   }
 
@@ -37,7 +41,7 @@ class _ProductUIState extends ConsumerState<ProductUI> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
 
     _debounce = Timer(const Duration(milliseconds: 400), () {
-      ref.read(pageProvider.notifier).searchProducts(query);
+      ref.read(pageProvider.notifier).searchProducts(query, cancelToken);
     });
   }
 
@@ -50,7 +54,12 @@ class _ProductUIState extends ConsumerState<ProductUI> {
 
   @override
   Widget build(BuildContext context) {
-    final pageState = ref.watch(pageProvider);
+    final productIds = ref.watch(
+      pageProvider.select((s) => s.products.map((p) => p.id).toList()),
+    );
+    final isLoadingMore = ref.watch(
+      pageProvider.select((s) => s.isLoadingMore),
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FA),
@@ -98,55 +107,117 @@ class _ProductUIState extends ConsumerState<ProductUI> {
               ),
             ),
             const SizedBox(height: 8),
-            Expanded(child: _buildBody(pageState)),
+            Expanded(child: _buildBody(productIds, isLoadingMore)),
             ElevatedButton(
               onPressed: () {
                 testConcurrent401s(ref);
               },
               child: const Text('Test concurrency case'),
             ),
+          Consumer(
+            builder: (context, ref, child) {
+              final forceFailure = ref.watch(
+                pageProvider.select((s) => s.forceFavoriteFailure),
+              );
+
+              return Container(
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: forceFailure ? Colors.red.shade200 : Colors.grey.shade300,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      forceFailure ? Icons.error_outline : Icons.check_circle_outline,
+                      size: 18,
+                      color: forceFailure ? Colors.red.shade400 : Colors.green.shade600,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      forceFailure ? 'Test Mode: Error Rollback' : 'Test Mode: Normal',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w300,
+                        color: forceFailure ? Colors.red.shade700 : Colors.grey.shade800,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Transform.scale(
+                      scale: 0.8, 
+                      child: Switch.adaptive(
+                        value: forceFailure,
+                        activeColor: Colors.red.shade600,
+                        activeTrackColor: Colors.red.shade100,
+                        onChanged: (_) {
+                          ref
+                              .read(pageProvider.notifier)
+                              .toggleForceFavoriteFailure();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          )
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody(PageState pageState) {
-    if (pageState.products.isEmpty && pageState.isLoadingMore) {
+  Widget _buildBody(List<int> productIds, bool isLoadingMore) {
+    if (productIds.isEmpty && isLoadingMore) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 3));
     }
 
-    if (pageState.products.isEmpty) {
+    if (productIds.isEmpty) {
       return const _EmptyState();
     }
-
     return ListView.separated(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: pageState.products.length + (pageState.isLoadingMore ? 1 : 0),
+      itemCount: productIds.length + (isLoadingMore ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        if (index == pageState.products.length) {
+        if (index == productIds.length) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16.0),
             child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
           );
         }
 
-        final product = pageState.products[index];
-        return _ProductCard(key: ValueKey(product.id), product: product);
+        final id = productIds[index];
+        return _ProductCard(key: ValueKey(id), productId: id);
       },
     );
   }
 }
 
-class _ProductCard extends StatelessWidget {
-  final ProductEntity product;
-
-  const _ProductCard({super.key, required this.product});
+class _ProductCard extends ConsumerWidget {
+  final int productId;
+  const _ProductCard({super.key, required this.productId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final product = ref.watch(
+      pageProvider.select(
+        (s) => s.products.firstWhere((p) => p.id == productId),
+      ),
+    );
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),

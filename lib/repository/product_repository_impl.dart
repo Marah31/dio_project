@@ -81,9 +81,9 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<void> updateFavorite({
     required int productId,
     required bool isFavorite,
-    bool forceFailure = true,
+    bool? forceFailure,
   }) async {
-    if (forceFailure) {
+    if (forceFailure !=null && forceFailure) {
       developer.log('ForceFailure is $forceFailure');
       await Future<void>.delayed(const Duration(milliseconds: 500));
       developer.log('Forced favorite update failure');

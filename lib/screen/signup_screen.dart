@@ -17,16 +17,18 @@ class SignUpFormScreen extends ConsumerWidget {
 
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.errorMessage!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.errorMessage!)));
       }
     });
 
     Future<void> handleSignUp() async {
       if (!formState.isFormValid) return;
 
-      final success = await ref.read(authControllerProvider.notifier).signUp(
+      final success = await ref
+          .read(authControllerProvider.notifier)
+          .signUp(
             name: formState.name,
             email: formState.email,
             password: formState.password,
@@ -56,7 +58,10 @@ class SignUpFormScreen extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 12.0,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
@@ -89,10 +94,17 @@ class SignUpFormScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     'Join our App to unlock fast delivery & exclusive offers.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.grey,
+                    ),
                   ),
                   const SizedBox(height: 28),
-                  Text('Full Name', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Full Name',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextFormField(
                     onChanged: formNotifier.updateName,
@@ -100,12 +112,21 @@ class SignUpFormScreen extends ConsumerWidget {
                     decoration: InputDecoration(
                       hintText: 'Enter full name',
                       prefixIcon: const Icon(Icons.person_outline, size: 20),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    validator: (_) => formState.isNameValid ? null : 'Please enter your full name',
+                    validator: (_) => formState.isNameValid
+                        ? null
+                        : 'Please enter your full name',
                   ),
                   const SizedBox(height: 16),
-                  Text('Email', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Email',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextFormField(
                     onChanged: formNotifier.updateEmail,
@@ -114,12 +135,21 @@ class SignUpFormScreen extends ConsumerWidget {
                     decoration: InputDecoration(
                       hintText: 'Enter email address',
                       prefixIcon: const Icon(Icons.email_outlined, size: 20),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    validator: (_) => formState.isEmailValid ? null : 'Please enter a valid email address',
+                    validator: (_) => formState.isEmailValid
+                        ? null
+                        : 'Please enter a valid email address',
                   ),
                   const SizedBox(height: 16),
-                  Text('Password', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Password',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextFormField(
                     onChanged: formNotifier.updatePassword,
@@ -128,7 +158,9 @@ class SignUpFormScreen extends ConsumerWidget {
                     decoration: InputDecoration(
                       hintText: 'Enter password',
                       prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       suffixIcon: IconButton(
                         icon: Icon(
                           formState.obscurePassword
@@ -139,10 +171,17 @@ class SignUpFormScreen extends ConsumerWidget {
                         onPressed: formNotifier.toggleObscurePassword,
                       ),
                     ),
-                    validator: (_) => formState.isPasswordValid ? null : 'Password must be at least 6 characters',
+                    validator: (_) => formState.isPasswordValid
+                        ? null
+                        : 'Password must be at least 6 characters',
                   ),
                   const SizedBox(height: 16),
-                  Text('Confirm Password', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Confirm Password',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextFormField(
                     onChanged: formNotifier.updateConfirmPassword,
@@ -151,7 +190,9 @@ class SignUpFormScreen extends ConsumerWidget {
                     decoration: InputDecoration(
                       hintText: 'Confirm password',
                       prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       suffixIcon: IconButton(
                         icon: Icon(
                           formState.obscureConfirmPassword
@@ -162,20 +203,26 @@ class SignUpFormScreen extends ConsumerWidget {
                         onPressed: formNotifier.toggleObscureConfirmPassword,
                       ),
                     ),
-                    validator: (_) => formState.doPasswordsMatch ? null : 'Passwords do not match',
+                    validator: (_) => formState.doPasswordsMatch
+                        ? null
+                        : 'Passwords do not match',
                   ),
                   Row(
                     children: [
                       Checkbox(
                         value: formState.acceptedTerms,
                         activeColor: theme.primaryColor,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                         onChanged: formNotifier.toggleTerms,
                       ),
                       Expanded(
                         child: Text(
                           'I agree to terms and conditions',
-                          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     ],
@@ -194,26 +241,48 @@ class SignUpFormScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      onPressed: (formState.isFormValid && !isLoading) ? handleSignUp : null,
+                      onPressed: (formState.isFormValid && !isLoading)
+                          ? handleSignUp
+                          : null,
                       child: isLoading
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
                           : const Text(
                               'Submit',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                             ),
                     ),
                   ),
                   const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.g_mobiledata),
+                    label: const Text('Sign in with Google'),
+                    onPressed: () async {
+                      final success = await ref
+                          .read(authControllerProvider.notifier)
+                          .signInWithGoogle();
+                      if (success) {
+                        ref.read(authControllerProvider.notifier).signInWithGoogle();
+                      }
+                    },
+                  ),
                   Center(
                     child: TextButton(
                       onPressed: () => context.go('/login'),
                       child: RichText(
                         text: TextSpan(
-                          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey,
+                          ),
                           children: [
                             const TextSpan(text: 'Already have an account? '),
                             TextSpan(

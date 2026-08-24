@@ -55,3 +55,5 @@ final routerProvider = Provider<GoRouter>((ref) {
       ]
   );
 });
+final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey = 
+    GlobalKey<ScaffoldMessengerState>();

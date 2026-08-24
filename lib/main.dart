@@ -1,4 +1,5 @@
 import 'package:dio_project/firebase_options.dart';
+import 'package:dio_project/state/notification_service_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  debugPrint('Handling background message: ${message.messageId}');
+  //debugPrint('Handling background message: ${message.messageId}');
 }
 
 void main() async {
@@ -31,11 +32,12 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-
+    ref.watch(notificationServiceProvider);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Fake Store App',
       routerConfig: router,
+      scaffoldMessengerKey: scaffoldMessengerKey,
     );
   }
 }

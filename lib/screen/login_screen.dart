@@ -27,19 +27,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.errorMessage!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.errorMessage!)));
       }
     });
 
     return Scaffold(
       appBar: AppBar(title: const Text('Login')),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.sizeOf(context).height - 48,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
             TextField(
               controller: _emailController,
               decoration: const InputDecoration(
@@ -61,9 +66,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ? const CircularProgressIndicator()
                 : ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.deepOrange,
-                                foregroundColor: Colors.white,
-                              ),
+                      backgroundColor: Colors.deepOrange,
+                      foregroundColor: Colors.white,
+                    ),
                     onPressed: () {
                       final email = _emailController.text.trim();
                       final password = _passwordController.text.trim();
@@ -75,24 +80,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                     child: const Text('Log In'),
                   ),
-            const SizedBox(height: 20,),
-            Text('For testing, use the following:'),
-            Text('Email: test@gmail.com'),
-            Text('Password: 123456'),
             const SizedBox(height: 20),
+            OutlinedButton.icon(
+              icon: Image.asset('icons8-google-48.png', height: 20,),
+              label: const Text('Continue with Gmail / Google'),
+              onPressed: () async {
+                final success = await ref
+                    .read(authControllerProvider.notifier)
+                    .signInWithGoogle();
+
+                if (context.mounted && success) {
+                  context.go('/products');
+                }
+              },
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text("Don't have an account? "),
-                TextButton(
-                  onPressed: () => context.push('/signup'),
-                  child: const Text('Create an account'),
+                Flexible(
+                  child: Text(
+                    "Don't have an account?",
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Flexible(
+                  child: TextButton(
+                    onPressed: () => context.push('/signup'),
+                    child: const Text(
+                      'Create an account',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
+        )
+      )
     );
   }
 }

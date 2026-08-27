@@ -1,20 +1,25 @@
-import 'package:dio_project/core/router/app_router.dart';
 import 'package:dio_project/services/notification_service.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final notificationServiceProvider = Provider<NotificationService>((ref) {
+final notificationServiceProvider = Provider<NotificationService>((ref){
   final service = NotificationService();
-  final router = ref.watch(routerProvider);
+  
+  Future<void> initNotifications({
+    required Function(Map<String, dynamic> data) onNotificationTap,
+  }) async {
+    await FirebaseMessaging.instance.requestPermission();
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      onNotificationTap(initialMessage.data);
+    }
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      onNotificationTap(message.data);
+    });
 
-  service.initNotifications(
-    onNotificationTap: (data) {
-      if (data.containsKey('productId')) {
-        router.go('/product/${data['productId']}');
-      } else if (data['target'] == 'profile') {
-        router.go('/profile');
-      }
-    },
-  );
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    });
+  }
 
   ref.onDispose(() {
     service.dispose();

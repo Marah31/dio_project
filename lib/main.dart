@@ -1,4 +1,5 @@
 import 'package:dio_project/firebase_options.dart';
+import 'package:dio_project/services/notification_service.dart';
 import 'package:dio_project/state/notification_service_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  //debugPrint('Handling background message: ${message.messageId}');
+  debugPrint('Handling background message: ${message.messageId}');
 }
 
 void main() async {

@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
+
 class ProductUI extends ConsumerStatefulWidget {
   const ProductUI({super.key});
 
@@ -64,6 +66,13 @@ class _ProductUIState extends ConsumerState<ProductUI> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FA),
       appBar: AppBar(
+        leading: IconButton(
+            icon: const Icon(Icons.person_outline),
+            onPressed: () {
+              context.go('/account');
+            },
+            tooltip: 'Account Settings',
+          ),
         title: const Text(
           'Products',
           style: TextStyle(fontWeight: FontWeight.w700),

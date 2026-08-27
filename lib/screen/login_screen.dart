@@ -1,5 +1,7 @@
+import 'package:dio_project/state/app_settings_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../state/auth_notifier.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -12,7 +14,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
+  
   @override
   void dispose() {
     _emailController.dispose();
@@ -23,6 +25,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final hasSeenOnboarding = ref.watch(appSettingsProvider.select((s) => s.hasSeenOnboarding));
 
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next.errorMessage != null) {
@@ -39,6 +42,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            if (!hasSeenOnboarding)
+            Container(
+              color: Colors.blueAccent.withOpacity(0.1),
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text('👋 Welcome! Create an account to start exploring.'),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      ref.read(appSettingsProvider.notifier).completeOnboarding();
+                    },
+                  ),
+               ])
+          ),
             TextField(
               controller: _emailController,
               decoration: const InputDecoration(
@@ -78,6 +98,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Text('For testing, use the following:'),
             Text('Email: test@gmail.com'),
             Text('Password: 123456'),
+            Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                "Don't have an account?",
+                textAlign: TextAlign.center,
+              ),
+            ),
+            Flexible(
+              child: TextButton(
+                onPressed: () => context.go('/signup'),
+                  child: const Text(
+                  'Create an account',
+                  textAlign: TextAlign.center,
+                ),
+              )
+            )
+              ],
+          ),
           ],
         ),
       ),

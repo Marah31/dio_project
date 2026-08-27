@@ -1,3 +1,4 @@
+import 'package:dio_project/screen/signup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,10 +29,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authControllerProvider);
 
       final isAuthenticated = authState.status == AuthStatus.authenticated;
-      final isLoggingIn = state.matchedLocation == '/login';
+      final isAuthRoute = state.matchedLocation == '/login' || state.matchedLocation == '/signup';
 
-      if (!isAuthenticated && !isLoggingIn) return '/login';
-      if (isAuthenticated && isLoggingIn) return '/products';
+      if (!isAuthenticated && !isAuthRoute) return '/login';
+      if (isAuthenticated && isAuthRoute) return '/products';
 
       return null;
     },
@@ -42,7 +43,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/products',
-        builder: (context, state) => const ProductUI(),
-      ),]
+        builder: (context, state) => ProductUI(),
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => const SignUpFormScreen(),
+      ),
+      ]
   );
 });
+final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey = 
+    GlobalKey<ScaffoldMessengerState>();

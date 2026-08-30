@@ -62,7 +62,7 @@ class AuthController extends Notifier<AuthState> {
       if (currentUser != null) {
         await ref
             .read(appSettingsProvider.notifier)
-            .onUserAuthenticated(currentUser.id);
+            .onUserAuthenticated();
       }
     } catch (e) {
       state = state.copyWith(

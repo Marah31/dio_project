@@ -1,9 +1,11 @@
-abstract class UserSettingsRepository {
-  Future<void> setThemeMode(String theme);
-  String getThemeMode();
+import 'package:flutter/material.dart';
 
-  Future<void> setLocale(String languageCode);
-  String getLocale();
+abstract class UserSettingsRepository {
+  Future<void> setThemeMode(ThemeMode theme);
+  ThemeMode getThemeMode();
+
+  Future<void> setLocale(Locale languageCode);
+  Locale getLocale();
 
   Future<void> setOnboardingSeen(bool seen);
   bool isOnboardingSeen();

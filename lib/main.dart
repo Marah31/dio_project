@@ -6,17 +6,14 @@ import 'package:dio_project/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/router/app_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
-
-  final prefs = await SharedPreferences.getInstance();
-  final UserSettingsRepository settingsRepo = UserSettingsRepositoryImpl(prefs);
-
+  final UserSettingsRepository settingsRepo = await UserSettingsRepositoryImpl.init();
+  
   await Supabase.initialize(
     url: dotenv.env['SUPABASE_URL']!,
     anonKey: dotenv.env['SUPABASE_ANON_KEY']!,

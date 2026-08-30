@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 import 'package:dio/dio.dart';
+import 'package:dio_project/l10n/app_localizations.dart';
+import 'package:dio_project/state/app_settings_notifier.dart';
 import 'package:dio_project/state/auth_notifier.dart';
 import 'package:dio_project/state/auth_provider.dart';
 import 'package:dio_project/state/page_state.dart';
@@ -10,7 +12,6 @@ import 'dart:async';
 
 class ProductUI extends ConsumerStatefulWidget {
   const ProductUI({super.key});
-
   @override
   ConsumerState<ProductUI> createState() => _ProductUIState();
 }
@@ -54,21 +55,65 @@ class _ProductUIState extends ConsumerState<ProductUI> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final productIds = ref.watch(
       pageProvider.select((s) => s.products.map((p) => p.id).toList()),
     );
     final isLoadingMore = ref.watch(
       pageProvider.select((s) => s.isLoadingMore),
     );
+    final lastSession = ref.watch(appSettingsProvider.select((s) => s.lastSession));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7FA),
+      backgroundColor:theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Products',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        titleSpacing: 16,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.deliveringTo,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.brightness == Brightness.dark
+                    ? Colors.grey.shade400
+                    : Colors.grey.shade600,
+              ),
+            ),
+            Row(
+              children: [
+                Text(
+                  l10n.deliveryAddress,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Icon(Icons.keyboard_arrow_down, size: 20),
+              ],
+            ),
+          ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.language),
+            onPressed: () {
+              ref.read(localeProvider.notifier).toggleLanguage();
+            },
+            tooltip: 'Toggle Language',
+          ),
+          IconButton(
+            icon: Icon(
+              theme.brightness == Brightness.dark
+                  ? Icons.light_mode
+                  : Icons.dark_mode,
+            ),
+            onPressed: () {
+              ref.read(themeModeProvider.notifier).toggleTheme();
+            },
+            tooltip: 'Toggle Theme',
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () {
@@ -76,14 +121,17 @@ class _ProductUIState extends ConsumerState<ProductUI> {
             },
           ),
         ],
-        backgroundColor: const Color(0xFFF7F7FA),
-        foregroundColor: const Color(0xFF1A1A1A),
         elevation: 0,
         centerTitle: false,
       ),
       body: SafeArea(
         child: Column(
           children: [
+            Text(
+              lastSession != null 
+                ? 'Welcome back! Last seen: ${lastSession.hour}:${lastSession.minute}'
+                : 'Welcome to your first session!',
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Container(
@@ -92,16 +140,26 @@ class _ProductUIState extends ConsumerState<ProductUI> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(
+                    color: theme.brightness == Brightness.dark
+                        ? Colors.grey.shade800
+                        : Colors.grey.shade300,
+                  ),
                 ),
                 child: TextField(
                   onChanged: _onSearchChanged,
-                  decoration: const InputDecoration(
-                    hintText: 'Search product..',
+                  style: TextStyle(color: colorScheme.onSurface),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchPlaceholder,
+                    hintStyle: TextStyle(
+                      color: theme.brightness == Brightness.dark
+                          ? Colors.grey.shade500
+                          : Colors.grey.shade600,
+                    ),
                     border: InputBorder.none,
-                    prefixIcon: Icon(Icons.search, color: Colors.grey),
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
                   ),
                 ),
               ),
@@ -114,65 +172,80 @@ class _ProductUIState extends ConsumerState<ProductUI> {
               },
               child: const Text('Test concurrency case'),
             ),
-          Consumer(
-            builder: (context, ref, child) {
-              final forceFailure = ref.watch(
-                pageProvider.select((s) => s.forceFavoriteFailure),
-              );
+            Consumer(
+              builder: (context, ref, child) {
+                final forceFailure = ref.watch(
+                  pageProvider.select((s) => s.forceFavoriteFailure),
+                );
 
-              return Container(
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: forceFailure ? Colors.red.shade200 : Colors.grey.shade300,
+                return Container(
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: forceFailure
+                          ? Colors.red.shade200
+                          : (theme.brightness == Brightness.dark
+                                ? Colors.grey.shade800
+                                : Colors.grey.shade300),
                     ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      forceFailure ? Icons.error_outline : Icons.check_circle_outline,
-                      size: 18,
-                      color: forceFailure ? Colors.red.shade400 : Colors.green.shade600,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      forceFailure ? 'Test Mode: Error Rollback' : 'Test Mode: Normal',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w300,
-                        color: forceFailure ? Colors.red.shade700 : Colors.grey.shade800,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Transform.scale(
-                      scale: 0.8, 
-                      child: Switch.adaptive(
-                        value: forceFailure,
-                        activeColor: Colors.red.shade600,
-                        activeTrackColor: Colors.red.shade100,
-                        onChanged: (_) {
-                          ref
-                              .read(pageProvider.notifier)
-                              .toggleForceFavoriteFailure();
-                        },
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        forceFailure
+                            ? Icons.error_outline
+                            : Icons.check_circle_outline,
+                        size: 18,
+                        color: forceFailure
+                            ? Colors.red.shade400
+                            : Colors.green.shade600,
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          )
+                      const SizedBox(width: 8),
+                      Text(
+                        forceFailure
+                            ? 'Test Mode: Error Rollback'
+                            : 'Test Mode: Normal',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w300,
+                          color: forceFailure
+                              ? Colors.red.shade400
+                              : colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Transform.scale(
+                        scale: 0.8,
+                        child: Switch.adaptive(
+                          value: forceFailure,
+                          activeColor: Colors.red.shade600,
+                          activeTrackColor: Colors.red.shade100,
+                          onChanged: (_) {
+                            ref
+                                .read(pageProvider.notifier)
+                                .toggleForceFavoriteFailure();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -213,13 +286,16 @@ class _ProductCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final product = ref.watch(
       pageProvider.select(
         (s) => s.products.firstWhere((p) => p.id == productId),
       ),
     );
     return Material(
-      color: Colors.white,
+      color: colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -228,6 +304,11 @@ class _ProductCard extends ConsumerWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: theme.brightness == Brightness.dark
+                  ? Colors.grey.shade800
+                  : Colors.transparent,
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -243,7 +324,9 @@ class _ProductCard extends ConsumerWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFEFF5),
+                  color: theme.brightness == Brightness.dark
+                      ? const Color(0xFF2A2A2A)
+                      : const Color(0xFFEFEFF5),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: _buildProductImage(product.image),
@@ -257,10 +340,10 @@ class _ProductCard extends ConsumerWidget {
                       product.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A1A1A),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -275,10 +358,10 @@ class _ProductCard extends ConsumerWidget {
                 children: [
                   Text(
                     '\$${product.price.toStringAsFixed(2)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color.fromARGB(255, 24, 113, 173),
+                      color: colorScheme.primary,
                     ),
                   ),
                   FavoriteButton(
@@ -302,18 +385,23 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF3FF),
+        color: isDark
+            ? theme.colorScheme.primary.withValues(alpha: 0.15)
+            : const Color(0xFFEFF3FF),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF4A6CF7),
+          color: theme.colorScheme.primary,
         ),
       ),
     );
@@ -325,18 +413,20 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final theme = Theme.of(context);
+        final l10n = AppLocalizations.of(context)!;
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.inventory_2_outlined, size: 48, color: Color(0xFFB0B0BE)),
           SizedBox(height: 12),
           Text(
-            'No products found',
+            l10n.emptyCart,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF6B6B76),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
             ),
           ),
         ],

@@ -3,12 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio_project/repository/user_settings_repository.dart';
 import 'package:dio_project/state/app_settings_state.dart';
 
-final userSettingsRepositoryProvider = Provider<UserSettingsRepository>((ref) {
-  throw UnimplementedError(
-    'Initialize userSettingsRepositoryProvider in main.dart',
-  );
-});
-
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
